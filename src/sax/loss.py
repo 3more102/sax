@@ -38,9 +38,9 @@ def mse(x: ComplexArray, y: ComplexArray) -> float:
 
 
 def huber_loss(x: ComplexArray, y: ComplexArray, delta: float = 0.5) -> float:
-    """Compute Huber loss between two complex arrays.
+    """Compute smooth pseudo-Huber loss between two complex arrays.
 
-    The Huber loss combines the best properties of MSE and MAE losses. It is
+    The pseudo-Huber loss combines the best properties of MSE and MAE losses. It is
     quadratic for small errors and linear for large errors, making it robust
     to outliers.
 
@@ -62,7 +62,16 @@ def huber_loss(x: ComplexArray, y: ComplexArray, delta: float = 0.5) -> float:
         loss = huber_loss(x, y, delta=1.0)
         ```
     """
-    loss = ((delta**2) * ((1.0 + (abs(x - y) / delta) ** 2) ** 0.5 - 1.0)).mean()
+    error = abs(x - y)
+    scale = jnp.abs(delta)
+    larger = jnp.maximum(error, scale)
+    smaller = jnp.minimum(error, scale)
+    # Rationalize sqrt(1 + r**2) - 1 and scale the denominator so
+    # neither small residuals nor squares of large residuals are lost.
+    ratio = smaller / larger
+    denominator = jnp.hypot(1.0, ratio) + scale / larger
+    loss = error * (smaller / denominator)
+    loss = jnp.where(scale == 0, jnp.nan, loss).mean()
     return cast(float, loss)
 
 

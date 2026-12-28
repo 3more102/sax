@@ -114,7 +114,9 @@ export/prediction equivalence for all constant/nonconstant feature/target combin
 
 `mse` is mean squared absolute error. `huber_loss` implements the smooth
 pseudo-Huber expression `mean(delta**2*(sqrt(1+(abs(x-y)/delta)**2)-1))`, not the
-piecewise Huber formula. `l2_reg` averages squared magnitudes of dictionary values
+piecewise Huber formula. Its rationalized, scaled evaluation avoids cancellation
+for small residuals and intermediate squared-ratio overflow for large residuals.
+`test_loss.py` verifies real and complex inputs, JIT, and gradients. `l2_reg` averages squared magnitudes of dictionary values
 whose keys start with `w` or `b`; it assumes at least one contributing element.
 Return annotations saying `float` do not force JAX scalar results into Python floats.
 
