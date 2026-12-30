@@ -130,5 +130,8 @@ flatten/unflatten, model parameter/port renaming, grouped interpolation,
 normalization/denormalization, and tabular reshaping. `merge_dicts` recursively gives
 later dictionaries precedence; `update_settings` updates existing leaf keys, not
 arbitrary new global parameters. Preserve wrapped model signatures where supported.
-Tests: [`01_utils.ipynb`](../src/tests/nbs/01_utils.ipynb). Do not treat utility
+`clean_string` raises its documented `ValueError` if substitutions leave no
+identifier, including empty input.
+Tests: [`test_clean_string_empty.py`](../src/tests/test_clean_string_empty.py),
+[`01_utils.ipynb`](../src/tests/nbs/01_utils.ipynb). Do not treat utility
 renaming or flattening as a guaranteed lossless transformation of every netlist field.

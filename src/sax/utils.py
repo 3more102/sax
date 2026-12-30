@@ -263,7 +263,7 @@ def clean_string(
     s = s.replace(".", dot)  # dot
     s = s.replace("-", minus)  # minus
     s = re.sub("[^0-9a-zA-Z_]", other, s)
-    if s[0] in "0123456789":
+    if s and s[0] in "0123456789":
         s = "_" + s
     if not s.isidentifier():
         msg = f"failed to clean string to a valid python identifier: {s}"
