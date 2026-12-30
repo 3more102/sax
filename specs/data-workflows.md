@@ -130,5 +130,9 @@ flatten/unflatten, model parameter/port renaming, grouped interpolation,
 normalization/denormalization, and tabular reshaping. `merge_dicts` recursively gives
 later dictionaries precedence; `update_settings` updates existing leaf keys, not
 arbitrary new global parameters. Preserve wrapped model signatures where supported.
-Tests: [`01_utils.ipynb`](../src/tests/nbs/01_utils.ipynb). Do not treat utility
+`wide_to_tidy` pairs real and imaginary labels by unique port indices, retaining
+real-column order and wavelength row order; unmatched or ambiguous channels are
+rejected instead of being combined positionally.
+Tests: [`test_wide_to_tidy_pairing.py`](../src/tests/test_wide_to_tidy_pairing.py),
+[`01_utils.ipynb`](../src/tests/nbs/01_utils.ipynb). Do not treat utility
 renaming or flattening as a guaranteed lossless transformation of every netlist field.

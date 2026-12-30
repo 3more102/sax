@@ -847,6 +847,9 @@ def wide_to_tidy(df: pd.DataFrame, ports: Iterable[str] | None = None) -> pd.Dat
     import pandas as pd
 
     df.columns = [re.sub("[^a-z0-9]", "", c.lower()) for c in df.columns]
+    if not df.columns.is_unique:
+        msg = "S-parameter column labels must be unique after normalization."
+        raise ValueError(msg)
     df_im = df[["wl", *[c for c in df.columns if "im" in c]]]
     df_im = df_im.melt(id_vars="wl", value_name="im")
     if df_im.shape[0] == 0:
@@ -863,6 +866,26 @@ def wide_to_tidy(df: pd.DataFrame, ports: Iterable[str] | None = None) -> pd.Dat
             "with a 're' (real) marker."
         )
         raise ValueError(msg)
+    # The two melted tables need not have their channel columns in the
+    # same order. Match on the port pair and preserve the real column order
+    # and wavelength row order (including repeated wavelengths).
+    real_channels = list(dict.fromkeys(df["variable"]))
+    imag_channels = list(dict.fromkeys(df_im["variable"]))
+    real_pairs = [_get_port_idx_combos(c) for c in real_channels]
+    imag_pairs = [_get_port_idx_combos(c) for c in imag_channels]
+    if (
+        len(set(real_pairs)) != len(real_pairs)
+        or len(set(imag_pairs)) != len(imag_pairs)
+        or set(real_pairs) != set(imag_pairs)
+    ):
+        msg = "Real and imaginary S-parameter channels must match uniquely."
+        raise ValueError(msg)
+    imag_by_pair = dict(zip(imag_pairs, imag_channels, strict=True))
+    imag_columns = [
+        df_im.loc[df_im["variable"] == imag_by_pair[pair], "im"].to_numpy()
+        for pair in real_pairs
+    ]
+    imag_values = np.concatenate(imag_columns)
     port_idxs = [_get_port_idx_combos(s) for s in df["variable"]]
     port_idxs = sorted({idx for idxs in port_idxs for idx in idxs})
     if not ports:
@@ -883,7 +906,7 @@ def wide_to_tidy(df: pd.DataFrame, ports: Iterable[str] | None = None) -> pd.Dat
     df["mode_in"] = [_get_mode(p) for p, _ in port_combos]
     df["port_out"] = [_get_port(q) for _, q in port_combos]
     df["mode_out"] = [_get_mode(q) for _, q in port_combos]
-    df["im"] = df_im["im"]
+    df["im"] = imag_values
     df = cast(
         pd.DataFrame,
         df[["wl", "port_in", "port_out", "mode_in", "mode_out", "re", "im"]],
