@@ -593,7 +593,11 @@ def rename_params(model: sax.Model, renamings: dict[str, str]) -> sax.Model:
             }
             return _model(**old_settings)
 
-        new_settings = {renamings.get(k, k): v for k, v in get_settings(_model).items()}
+        model_settings = get_settings(_model)
+        new_settings = {renamings.get(k, k): v for k, v in model_settings.items()}
+        if len(new_settings) < len(model_settings):
+            msg = "Multiple old names point to the same new name!"
+            raise ValueError(msg)
         _replace_kwargs(new_model, **new_settings)
 
         return cast(sax.Model, new_model)
