@@ -159,6 +159,9 @@ def rename_instances(
         msg = "Duplicate names to map onto found."
         raise ValueError(msg)
     new["instances"] = {mapping.get(k, k): v for k, v in net["instances"].items()}
+    if len(new["instances"]) != len(net["instances"]):
+        msg = "Duplicate names after instance renaming."
+        raise ValueError(msg)
     new["connections"] = {}
     for ip1, ip2 in net.get("connections", {}).items():
         i1, p1 = ip1.split(",")

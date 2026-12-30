@@ -60,7 +60,8 @@ before subsequent copying: do not assume the whole constructor is side-effect-fr
 `connections` and `nets` endpoints are rewritten, including links within one child,
 and net names/settings are retained. Use `sep="__"` when constructing a circuit
 from the result: the legacy `~` separator is not a valid model-signature identifier.
-Instance renaming updates both wiring formats without mutating input. Flattening
+Instance renaming updates both wiring formats without mutating input, and rejects
+collisions with unchanged instance names before rewriting endpoints. Flattening
 is not a general hierarchical placement/settings composition API.
 Regression tests: `src/tests/test_netlist_transforms.py`.
 
