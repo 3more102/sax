@@ -634,7 +634,8 @@ def rename_ports(
         S-matrix or model with renamed ports.
 
     Raises:
-        ValueError: If the input type is not supported for port renaming.
+        ValueError: If the input type is not supported for port renaming or
+            if multiple existing ports map to the same new port.
 
     Example:
         ```python
@@ -660,16 +661,25 @@ def rename_ports(
 
         return cast(sax.Model, new_model)
 
+    def check_renamings(ports: Iterable[str]) -> None:
+        names = [renamings[p] for p in ports]
+        if len(names) != len(set(names)):
+            msg = "Multiple existing ports point to the same new port!"
+            raise ValueError(msg)
+
     if isinstance(sdict := S, dict):
+        check_renamings(sax.get_ports(sdict))
         return {(renamings[p1], renamings[p2]): v for (p1, p2), v in sdict.items()}
 
     if len(scoo := cast(sax.SCoo, S)) == 4:
         Si, Sj, Sx, ports_map = scoo
+        check_renamings(ports_map)
         ports_map = {renamings[p]: i for p, i in ports_map.items()}
         return Si, Sj, Sx, ports_map
 
     if len(sdense := cast(sax.SDense, S)) == 2:
         Sx, ports_map = sdense
+        check_renamings(ports_map)
         ports_map = {renamings[p]: i for p, i in ports_map.items()}
         return Sx, ports_map
 

@@ -130,5 +130,7 @@ flatten/unflatten, model parameter/port renaming, grouped interpolation,
 normalization/denormalization, and tabular reshaping. `merge_dicts` recursively gives
 later dictionaries precedence; `update_settings` updates existing leaf keys, not
 arbitrary new global parameters. Preserve wrapped model signatures where supported.
+Port renaming rejects duplicate destination names for existing ports in all three
+S-matrix representations, preserving channel identity and indices.
 Tests: [`01_utils.ipynb`](../src/tests/nbs/01_utils.ipynb). Do not treat utility
 renaming or flattening as a guaranteed lossless transformation of every netlist field.
